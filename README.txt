@@ -1,4 +1,4 @@
-LocoDex Public Edition — 4.0 Alpha 2
+LocoDex Public Edition — 4.0 Alpha 2.1
 Development preview. Deploy all seven files to the public repository root. Keep personal edition unchanged.
 Google Drive OAuth is configured for the public test project. First connection verifies the Drive account and asks permission to bind the existing local collection. Different accounts are blocked in this browser profile; use a separate browser profile to test another account. Disconnect does not erase or reassign data. Manual sync is the default. The existing local database and LocoDex Public Alpha cloud folder are retained.
 Use test data and export backups before testing. Test first connection, upload, second device download, edits, disconnect/reconnect, wrong-account rejection, and offline operation. Do not clear browser storage without a backup. Account switching within one profile, selective caching, original media preservation, concurrency hardening and production security review are not complete.
