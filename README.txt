@@ -1,6 +1,9 @@
-LocoDex Public Edition — 4.0 Alpha 3.0
+LocoDex Public Edition — 4.0 Alpha 3.1
 Development preview. Deploy all seven files to the public repository root. Keep personal edition unchanged.
 Google Drive OAuth is configured for the public test project. First connection verifies the Drive account and asks permission to bind the existing local collection. Different accounts are blocked in this browser profile; use a separate browser profile to test another account. Disconnect does not erase or reassign data. Manual sync is the default. The existing local database and LocoDex Public Alpha cloud folder are retained.
 Use test data and export backups before testing. Test first connection, upload, second device download, edits, disconnect/reconnect, wrong-account rejection, and offline operation. Do not clear browser storage without a backup. Account switching within one profile, selective caching, concurrency hardening and production security review are not complete.
 
-Alpha 3.0: original imported blobs remain unchanged. Visible image tiles generate disposable 400px WebP thumbnails; the lightbox generates a 1920px preview with an Original button. Derivatives are local, in-memory only; no cloud schema or sync changes. Unsupported image decoding falls back to the original. EXIF extraction and selective downloading are deferred.
+Alpha 3.1: original imported blobs remain unchanged. Visible image tiles generate disposable 400px WebP thumbnails; the lightbox generates a 1920px preview with an Original button. Derivatives are local, in-memory only; no cloud schema or sync changes. Unsupported image decoding falls back to the original. EXIF extraction and selective downloading are deferred.
+
+Alpha 3.1 experimental selective synchronization:
+Full Offline remains the default for existing installations. In Sync, choose Storage Saver on the receiving device, then sync. Existing originals remain local; newly received media use cloud references and photo thumbnails. Video placeholders open the original on demand. Connect Drive before opening remote originals. JSON export retrieves missing originals and fails if unavailable. No automatic cache eviction, balanced cache or video thumbnail generation in this revision. Back up Alpha 3.0 before upgrading. Do not mix older clients with this revision during testing.
