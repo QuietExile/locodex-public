@@ -7,3 +7,5 @@ Alpha 3.1: original imported blobs remain unchanged. Visible image tiles generat
 
 Alpha 3.1 experimental selective synchronization:
 Full Offline remains the default for existing installations. In Sync, choose Storage Saver on the receiving device, then sync. Existing originals remain local; newly received media use cloud references and photo thumbnails. Video placeholders open the original on demand. Connect Drive before opening remote originals. JSON export retrieves missing originals and fails if unavailable. No automatic cache eviction, balanced cache or video thumbnail generation in this revision. Back up Alpha 3.0 before upgrading. Do not mix older clients with this revision during testing.
+
+Alpha 3.2: dashboard navigation buttons and separate photo/video library filters. Video thumbnails are attempted during synchronization; unsupported formats retain placeholders. Existing storage modes and data protection are unchanged. Balanced cache, cache eviction and storage reporting are deferred.
