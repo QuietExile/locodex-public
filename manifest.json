@@ -1,0 +1,19 @@
+{
+  "name": "LocoDex Public Alpha",
+  "short_name": "LocoDex Alpha",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "id": "./",
+  "description": "Private railroad sighting and media catalog \u2014 development preview"
+}
