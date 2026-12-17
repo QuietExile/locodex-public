@@ -1,4 +1,4 @@
-const CACHE='locodex-public-alpha-400b12';
+const CACHE='locodex-public-alpha-400b12-guide2';
 // Keep the existing public-edition cache prefix and registration scope to update the installed Alpha.
 const ASSETS=['./index.html','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png','./guide.html','./config.js?v=400b12','./drive.js?v=400b12','./beta.js?v=400b12'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
