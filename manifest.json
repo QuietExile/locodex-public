@@ -1,6 +1,6 @@
 {
-  "name": "LocoDex Public Alpha",
-  "short_name": "LocoDex Alpha",
+  "name": "LocoDex Public Beta",
+  "short_name": "LocoDex Beta",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -12,8 +12,20 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ],
   "id": "./",
-  "description": "Private railroad sighting and media catalog \u2014 development preview"
+  "description": "Your private railroad sightings, rail roster and media catalog."
 }

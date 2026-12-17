@@ -27,6 +27,14 @@ function resetPoll(){clearInterval(poll);poll=setInterval(automaticCheck,600000)
 
 // Canonical content includes media bytes, not storage representation.
 function stable(x){if(Array.isArray(x))return x.map(stable);if(x&&typeof x==='object')return Object.fromEntries(Object.keys(x).sort().filter(k=>x[k]!==undefined).map(k=>[k,stable(x[k])]));return x;}
+// The top-level roster and sighting arrays are collections keyed by stable IDs,
+// not ordered lists. Respect nested consist/media order and all cloud reference,
+// revision, metadata, checksum, thumbnail, and deletion fields. Ignore only
+// top-level collection ordering and JSON object-key ordering.
+function cloudCollectionSignature(collection){
+  const ordered=(items,key)=>items.slice().sort((a,b)=>a[key]<b[key]?-1:a[key]>b[key]?1:0);
+  return JSON.stringify(stable({roster:ordered(collection.roster,'unitId'),sightings:ordered(collection.sightings,'id')}));
+}
 const digest=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).map(x=>x.toString(16).padStart(2,'0')).join('');
 // Media identity is independent of location, cache state and recovery annotations.
 function localBytes(m){return m?.blob instanceof Blob||typeof m?.data==='string'&&m.data.startsWith('data:')||typeof m?.encoded==='string'&&m.encoded.startsWith('data:');}
@@ -107,14 +115,17 @@ async function syncDrive(){
     let photos=await folder('Photographs',root),videos=await folder('Videos',root),backups=await folder('Backups',root);
     status('Synchronizing: reading cloud database…');
     let remote=normalize(master?await (await req(API+'/files/'+master.id+'?alt=media')).json():{roster:[],sightings:[]});
-    let originalRemote=JSON.stringify(remote);driveInfo.root=root;driveInfo.modified=master?.modifiedTime;paintInfo();mediaHashes=new Map();
+    let originalRemote=JSON.stringify(remote),originalSignature=cloudCollectionSignature(remote);driveInfo.root=root;driveInfo.modified=master?.modifiedTime;paintInfo();mediaHashes=new Map();
     let snap=await get('syncedSnapshot34'),originals=indexOriginals([data,snap?.collection,await get('recovery')]);
     let base=await get('driveBase')||{}, conflicts=[],stats={download:0,upload:0,equal:0},next={};
     // Reconcile records first; never demand obsolete media from a record whose newer revision wins.
     for(let [k,key] of [['roster','unitId'],['sightings','id']]){
-      let map=new Map(data[k].map(r=>[r[key],r]));
+      // Start from cloud order; append only genuinely new local records.
+      // This avoids each device imposing its own storage order on the master.
+      let map=new Map(remote[k].map(r=>[r[key],r]));
+      let localRecords=new Map(data[k].map(r=>[r[key],r]));
       for(let r of remote[k]){
-        let l=map.get(r[key]);if(!l){map.set(r[key],r);stats.download++;continue;}
+        let l=localRecords.get(r[key]);if(!l){stats.download++;continue;}
         let a=await contentSig(l,originals),b=await contentSig(r,originals),choice=decide(l,r,a,b,base[k]?.[r[key]]);
         // Deleted records can have old media with unknown checksums. Identical deletion revisions
         // need not conflict merely because cached original bytes differ from cloud-only references.
@@ -124,10 +135,10 @@ async function syncDrive(){
         }
         if(choice==='equal'){map.set(r[key],r);stats.equal++;}
         else if(choice==='remote'){map.set(r[key],r);stats.download++;}
-        else if(choice==='local'){stats.upload++;}
+        else if(choice==='local'){map.set(l[key],l);stats.upload++;}
         else conflicts.push({key:r[key],local:l,incoming:r,cloud:true,remoteHash:b});
       }
-      stats.upload+=data[k].filter(l=>!remote[k].some(r=>r[key]===l[key])).length;next[k]=[...map.values()];
+      for(let l of localRecords.values())if(!map.has(l[key])){map.set(l[key],l);stats.upload++;}next[k]=[...map.values()];
     }
     if(conflicts.length){
       // Preserve incoming references and metadata even if an original cannot be downloaded.
@@ -193,7 +204,10 @@ async function syncDrive(){
     let latest=await find('LocoDex_Database.json',root);
     if(latest?.id!==master?.id||latest?.version!==master?.version)throw Error('Cloud changed during sync; retry');
     let written=master;
-    if(!master||originalRemote!==JSON.stringify(cloud)){
+    // A pull, cache refresh or no-change sync must not create a new Drive
+    // revision merely because JSON serialization or record order differs.
+    const masterChanged=!master||originalSignature!==cloudCollectionSignature(cloud);
+    if(masterChanged){
       if(master)await upload('Backup-'+Date.now()+'.json',backups,jsonBlob(JSON.parse(originalRemote)));
       written=await upload('LocoDex_Database.json',root,jsonBlob({app:'LocoDex',version:3,...cloud}),master?.id);
     }
@@ -203,8 +217,8 @@ async function syncDrive(){
     await writeSyncState({recovery:data,collection:local,driveBase:newBase,syncedSnapshot34:{collection:local,base:newBase},conflicts:remaining,driveVerified33:{id:current.id,version:current.version},drivePending:false});
     data=local;integrityResults=null;verifiedId=current.id;verifiedVersion=current.version;dirty=false;mediaRefresh=false;checked=true;cloudChanged=false;
     driveInfo.modified=current.modifiedTime;driveInfo.check=new Date().toLocaleString();
-    driveInfo.summary='Downloaded/updated: '+stats.download+' · Local additions/updates: '+stats.upload+' · Matched: '+stats.equal+' · Media repaired: '+repaired+' · Originals unavailable: '+unavailable;
-    render();status(unavailable?'Synced records — '+unavailable+' original(s) unavailable; see Sync > Media integrity':'Synced '+new Date().toLocaleTimeString());paintInfo();
+    driveInfo.summary=(masterChanged?'Cloud database updated. ':'Cloud database unchanged (no upload). ')+'Downloaded/updated: '+stats.download+' · Local additions/updates: '+stats.upload+' · Matched: '+stats.equal+' · Media repaired: '+repaired+' · Originals unavailable: '+unavailable;
+    render();status(unavailable?'Synced records — '+unavailable+' original(s) unavailable; see Sync > Media integrity':(masterChanged?'Synced ':'Up to date — no cloud write · ')+new Date().toLocaleTimeString());paintInfo();
     // Recovery release: retain all existing cloud backup JSON files. No automatic pruning.
   }catch(e){status('Sync paused: '+e.message);}
   finally{syncing=false;headerStatus();renderIntegrity();}

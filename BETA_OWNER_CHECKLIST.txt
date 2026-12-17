@@ -1,0 +1,71 @@
+LOCODEX — BETA 1.1 RELEASE CHECKLIST
+
+BEFORE INVITATIONS
+[ ] Save an Alpha 3.3 copy/commit. Export the existing public collection and keep originals.
+[ ] Deploy Beta 1.1 files to the public GitHub Pages repository; confirm new header on phone and PC.
+[ ] Confirm the public OAuth web client belongs to the intended public project (not personal).
+[ ] Confirm Drive API enabled and actual public GitHub Pages origin in OAuth client settings.
+[ ] Confirm Google Auth Platform audience and publishing status. If External / Testing, enroll
+    the invited Google addresses, as required; do not make a private Drive folder accessible.
+    Google's current testing documentation says testing permits up to 100 listed test users
+    and authorizations expire seven days after consent for this Drive scope.
+    See https://support.google.com/cloud/answer/15549945
+    Drive scope reference: https://developers.google.com/workspace/drive/api/guides/api-specific-auth
+[ ] Test a separate account and normal, clean browser profile before inviting anyone.
+[ ] Link the same independent account on two devices; confirm fresh isolated data.
+[ ] Run the smoke test below and ensure neither user's records appear in the other's collection.
+[ ] Confirm Beta guide and diagnostics download work.
+[ ] Confirm the invitee does not need your personal OAuth credentials or database.
+
+SMOKE TEST — USE THROWAWAY RECORDS AND SEPARATE ORIGINALS
+[ ] Phone: create a sighting, add photo and short video, record GPS or enter location.
+[ ] Add an existing unit and a new caboose to the same sighting; set roster primary photo.
+[ ] Upload; PC: reconnect and sync; check media, assignments, location, date and notes.
+[ ] PC: edit note, import another image, update roster category; sync.
+[ ] Phone: check for updates, sync; confirm edits and original media.
+[ ] With both devices up to date, manually sync each device twice without changes;
+    verify neither triggers an update notification on the other and the Drive file version
+    does not change. Sync details should show "Cloud database unchanged (no upload)."
+[ ] Delete a disposable test record; sync PC then phone and confirm deletion.
+[ ] Make a disposable edit and Revert; verify earlier synchronized data remains.
+[ ] Offline: capture a test sighting; go back online, reconnect and sync.
+[ ] Verify portable and metadata backups, without clearing any real collection.
+[ ] Open a different Google account in the linked test profile — app should block it.
+[ ] Check Diagnostics preview and download: no identifiers, names, media, GPS or account.
+[ ] Test normal field/desktop UI, installation if available, rotation, full-screen video.
+
+FEEDBACK TRACKING (KEEP PRIVATE)
+Tester nickname | device / OS / browser | app version | issue | steps | frequency |
+severity | diagnostic received? | status. Suggested severity:
+P0: loss, wrong-account access, overwritten records (stop distribution immediately).
+P1: cannot capture, save, sync, import, export or access originals.
+P2: repeatable browser/device/UI issue that has a workaround.
+P3: cosmetic improvement or feature request (defer unless essential).
+Request a sanitized screenshot or diagnostics file, not a full private database.
+
+SUGGESTED INVITATION (EDIT AS DESIRED)
+
+Hi,
+
+I've been developing LocoDex, a private railfanning app for collecting train sightings,
+photos and videos on a phone and organizing them on a computer. I'm looking for a few
+active railfans to try the beta in their normal railfanning workflow.
+
+It's free to try and runs in a web browser. You can use your own Google Drive to keep
+your collection synced between devices; there is no shared community database.
+I'd especially appreciate reports of bugs, compatibility issues, sync problems or
+anything that prevents the app from working as expected.
+
+If you're interested, please reply with your device/browser and the Google account
+address you would like to use (if you want to test Drive sync). I'll confirm access
+and send the app link. Please keep original media and backups during testing.
+
+App: https://quietexile.github.io/locodex-public/
+Quick start: https://quietexile.github.io/locodex-public/guide.html
+
+Thanks,
+Dave
+
+When a tester accepts, send the link after confirming the applicable Google OAuth
+testing access. Explain that beta testing is voluntary and feedback should be
+returned privately, with no need to share images, location data or a complete catalog.
