@@ -1,8 +1,8 @@
-LOCODEX — BETA 1.1 RELEASE CHECKLIST
+LOCODEX — BETA 1.2 RELEASE CHECKLIST
 
 BEFORE INVITATIONS
 [ ] Save an Alpha 3.3 copy/commit. Export the existing public collection and keep originals.
-[ ] Deploy Beta 1.1 files to the public GitHub Pages repository; confirm new header on phone and PC.
+[ ] Deploy Beta 1.2 files to the public GitHub Pages repository; confirm new header on phone and PC.
 [ ] Confirm the public OAuth web client belongs to the intended public project (not personal).
 [ ] Confirm Drive API enabled and actual public GitHub Pages origin in OAuth client settings.
 [ ] Confirm Google Auth Platform audience and publishing status. If External / Testing, enroll
@@ -14,6 +14,7 @@ BEFORE INVITATIONS
 [ ] Test a separate account and normal, clean browser profile before inviting anyone.
 [ ] Link the same independent account on two devices; confirm fresh isolated data.
 [ ] Run the smoke test below and ensure neither user's records appear in the other's collection.
+[ ] Confirm Home shows at most eight latest sightings; four columns at normal desktop widths.
 [ ] Confirm Beta guide and diagnostics download work.
 [ ] Confirm the invitee does not need your personal OAuth credentials or database.
 

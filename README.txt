@@ -1,4 +1,4 @@
-LOCODEX PUBLIC EDITION — 4.0 BETA 1.1
+LOCODEX PUBLIC EDITION — 4.0 BETA 1.2
 Intended for a small, invited group of testers.
 Source baseline: Public 4.0 Alpha 3.3 (Rail Roster update).
 
@@ -7,6 +7,13 @@ Feature freeze: concentrate on stability, data integrity, compatibility and genu
 problems. Existing image-first field/desktop UI, photo/video, GPS, rail equipment roster,
 consists, backups, safe reconciliation, account binding and media-integrity tools remain.
 No community account, central catalog, telemetry or automatic submission of diagnostics.
+
+BETA 1.2 DASHBOARD UPDATE
+- Home shows at most eight non-deleted sightings, sorted newest-first by recorded date/time,
+  independent of the sort order on other screens. No date cutoff or additional navigation.
+- Home uses four columns on normal desktop widths (over 980 CSS pixels), two in narrow desktop
+  windows and one in mobile field mode. The Sightings and Roster grids are unchanged.
+- Beta 1.1 sync engine, account configuration and user data remain unchanged.
 
 BETA 1.1 SYNC CORRECTION
 - Fixed a reproducible update-notification loop caused by different record ordering on two
@@ -18,7 +25,7 @@ BETA 1.1 SYNC CORRECTION
   renaming or clearing browser/Drive data is needed.
 
 WHAT IS NEW (FROM BETA 1)
-- App label and installable website label: 4.0 Beta 1.1.
+- App label and installable website label: 4.0 Beta 1.2.
 - Sync > Beta testing & help: quick-start guide, testing checklist, privacy explanation,
   and a locally generated, reviewable diagnostics report.
 - Diagnostics contain a release identifier, browser/platform family and major version,
@@ -48,7 +55,7 @@ DEPLOYMENT (REPOSITORY OWNER)
    Do not deploy this over your personal app.
 3. Wait for GitHub Pages deployment; open
    https://quietexile.github.io/locodex-public/
-   and confirm the header reads 4.0 Beta 1.1. Use a hard reload if needed; do NOT clear site
+   and confirm the header reads 4.0 Beta 1.2. Use a hard reload if needed; do NOT clear site
    data to update. Verify both devices show the same version and existing collection.
 4. Check Google Auth Platform > Audience in the project associated with the public client ID.
    For a controlled OAuth test, use External / Testing and add invited testers' Google
@@ -78,8 +85,10 @@ can exceed memory, so keep camera originals and a metadata-only backup. Drive's 
 version checks are not an atomic compare-and-swap: edit/sync one device at a time.
 A missing media reference can indicate an inaccessible file, not necessarily deletion.
 The existing public Alpha recovery instructions and restrictions remain applicable.
-The core Alpha 3.3 inline app code and config.js remain unchanged; drive.js has the targeted
-Beta 1.1 sync correction. Source syntax,
+The inline app code includes only the targeted Beta 1.2 dashboard changes relative to Beta 1.1.
+The config.js and drive.js files are unchanged from Beta 1.1. Dashboard rendering tests with
+synthetic collections verify eight newest sightings, unchanged full Sightings page, no date cutoff,
+and preserved data order. Source syntax,
 cache assets, reproduced and corrected the no-change notification loop, and simulated two-device record/media reconciliation, separate-account
 collections, account binding and diagnostic privacy/download tests passed. These tests
 used synthetic storage, simulated Drive and DOM placeholders. A local browser executable

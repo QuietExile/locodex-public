@@ -1,6 +1,6 @@
 'use strict';
 // Beta support is deliberately local, optional and read-only. No telemetry or collection exports.
-const BETA_RELEASE='4.0 Beta 1.1';
+const BETA_RELEASE='4.0 Beta 1.2';
 function betaBrowser(){
   const ua=navigator.userAgent;
   const match=ua.match(/(?:EdgA?|EdgiOS)\/(\d+)/)||ua.match(/(?:OPR|Opera)\/(\d+)/)||ua.match(/(?:Firefox|FxiOS)\/(\d+)/)||ua.match(/(?:Chrome|CriOS)\/(\d+)/)||ua.match(/Version\/(\d+).*Safari/);
@@ -44,7 +44,7 @@ async function showBetaReport(){
     if(dialog.open)return;
     dialog.innerHTML='<h2>Beta diagnostics</h2><p>Review this report before sharing. It contains app and browser information, counts and sync status—not your account, sighting details, locations, filenames, media, collection IDs or credentials.</p><pre id="betaReportPreview" tabindex="0"></pre><div class="row"><button type="button" class="primary" id="downloadBetaReport">Download report</button><button type="button" onclick="$(\'viewer\').close()">Close</button></div><p class="muted">Nothing is sent automatically. Attach the downloaded report only if you choose to report a problem.</p>';
     $('betaReportPreview').textContent=JSON.stringify(report,null,2);
-    $('downloadBetaReport').onclick=()=>saveJson(report,'LocoDex-Beta1_1-Diagnostics.json');
+    $('downloadBetaReport').onclick=()=>saveJson(report,'LocoDex-Beta1_2-Diagnostics.json');
     dialog.showModal();
   }catch(e){msg('Could not create diagnostics. Reload and try again; your collection has not changed.');}
 }
@@ -54,6 +54,6 @@ render=function(){
   if(page!=='sync')return;
   const panel=document.createElement('div');
   panel.className='panel betaHelp';
-  panel.innerHTML='<h3>Beta testing & help</h3><p class="muted">4.0 Beta 1.1 · Test real workflows and report reproducible problems. Your collection is private to your browser and connected Drive account.</p><div class="row"><a href="guide.html" target="_blank" rel="noopener">Quick start & testing</a><a href="guide.html#privacy" target="_blank" rel="noopener">Data & privacy</a><button type="button" onclick="showBetaReport()">Review diagnostics</button></div><p class="muted">Diagnostic reports are generated locally and never sent automatically. Do not share full backups or private media when reporting a bug.</p>';
+  panel.innerHTML='<h3>Beta testing & help</h3><p class="muted">4.0 Beta 1.2 · Test real workflows and report reproducible problems. Your collection is private to your browser and connected Drive account.</p><div class="row"><a href="guide.html" target="_blank" rel="noopener">Quick start & testing</a><a href="guide.html#privacy" target="_blank" rel="noopener">Data & privacy</a><button type="button" onclick="showBetaReport()">Review diagnostics</button></div><p class="muted">Diagnostic reports are generated locally and never sent automatically. Do not share full backups or private media when reporting a bug.</p>';
   $('main').append(panel);
 };
