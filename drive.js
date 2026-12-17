@@ -16,10 +16,10 @@ function bindAccount(user){return new Promise((resolve,reject)=>{let t=db.transa
 function disconnectDrive(){if(syncing||checking||committing||connecting)return;token='';expiry=0;accountVerified=false;checked=false;clearTimeout(timer);status('Disconnected — collection remains bound to its original account');render();}
 async function connectDrive(){if(!ready||connecting||syncing||checking||committing)return;if(!CLIENT){status('Cloud authorization not configured');return;}if(!globalThis.google?.accounts?.oauth2){status('Google sign-in unavailable; check internet and retry');return;}connecting=true;token='';accountVerified=false;checked=false;headerStatus();try{google.accounts.oauth2.initTokenClient({client_id:CLIENT,scope:'https://www.googleapis.com/auth/drive.file',callback:async r=>{try{if(r.error||!r.access_token)throw Error(r.error||'No access token');let response=await fetch(API+'/about?fields=user(permissionId,emailAddress,displayName)',{headers:{Authorization:'Bearer '+r.access_token},cache:'no-store'});if(!response.ok)throw Error('Cannot verify Drive account ('+response.status+')');let user=(await response.json()).user;if(!user?.permissionId)throw Error('Google did not return a stable account identifier');let existing=await get('publicDriveAccount');if(!existing&&!confirm('Link this local collection to '+(user.emailAddress||user.displayName||'this Google account')+'? Existing local records may be uploaded when you sync. This browser profile will remain linked to this account.'))throw Error('Account linking cancelled');let binding=await bindAccount(user);if(!binding)throw Error('Different Google account blocked. Use the original account or a separate browser profile.');boundAccount=binding;token=r.access_token;expiry=Date.now()+Number(r.expires_in||3600)*1000;accountVerified=true;enabled=true;await put('driveEnabled',true);status('Connected to '+(binding.email||binding.name||'verified account'));}catch(e){token='';accountVerified=false;status('Authorization blocked: '+e.message);msg(e.message);}finally{connecting=false;render();headerStatus();}if(accountVerified)await checkCloud();},error_callback:e=>{connecting=false;status('Sign-in interrupted: '+e.type);headerStatus();}}).requestAccessToken({prompt:'select_account'});}catch(e){connecting=false;status('Sign-in failed: '+e.message);headerStatus();}}
 let prefs={auto:false,mediaMode:'full'}, dirty=true, verifiedVersion=null, verifiedId=null, committing=false, ready=false, checking=false, cloudChanged=false, checked=false, poll;
-function stateLabel(){if(!CLIENT)return ['Local only','neutral'];if(connecting)return ['Connecting…','neutral'];if(syncing)return ['Synchronizing…','neutral'];if(cloudStatus.startsWith('Conflict'))return ['Review required','red'];if(!navigator.onLine)return [dirty?'Offline · changes pending':'Offline','neutral'];if(!enabled||!token||Date.now()>expiry-60000)return [dirty?'Connect · changes pending':'Connect / reconnect','neutral'];if(cloudStatus.startsWith('Sync paused'))return ['Retry sync','red'];if(dirty&&cloudChanged)return ['Sync required','amber'];if(dirty)return ['Upload changes','amber'];if(cloudChanged)return ['Updates available','blue'];if(!checked)return ['Check cloud','neutral'];return ['Up to date','green'];}
+function stateLabel(){if(!CLIENT)return ['Local only','neutral'];if(connecting)return ['Connecting…','neutral'];if(syncing)return ['Synchronizing…','neutral'];if(cloudStatus.startsWith('Conflict'))return ['Review required','red'];if(!navigator.onLine)return [dirty?'Offline · changes pending':'Offline','neutral'];if(!enabled||!token||Date.now()>expiry-60000)return [dirty?'Connect · changes pending':'Connect / reconnect','neutral'];if(cloudStatus.startsWith('Sync paused'))return ['Retry sync','red'];if(dirty&&cloudChanged)return ['Sync required','amber'];if(dirty)return ['Upload changes','amber'];if(cloudChanged)return ['Updates available','blue'];if(missingCount())return ['Media needs review','amber'];if(!checked)return ['Check cloud','neutral'];return ['Up to date','green'];}
 function headerStatus(){let e=$('state');if(!e)return;let [label,color]=stateLabel();e.textContent=label;e.dataset.status=color;e.title=cloudStatus;e.disabled=syncing||checking||connecting;let b=$('revert');if(b){b.hidden=!dirty;b.disabled=syncing||checking||committing;}}
-async function headerAction(){if(!navigator.onLine){msg('Offline. Saved changes remain on this device.');return;}if(!enabled||!token||Date.now()>expiry-60000){connectDrive();return;}if(cloudStatus.startsWith('Conflict')){showConflicts();return;}await syncDrive();}
-async function checkCloud(){if(!ready||!accountVerified||!enabled||checking||syncing||committing||!navigator.onLine)return;if(!token||Date.now()>expiry-60000){checked=false;headerStatus();return;}checking=true;headerStatus();try{let root=(await find('LocoDex Public Alpha','root'))?.id;let master=root?await find('LocoDex_Database.json',root):null;driveInfo.root=root;driveInfo.modified=master?.modifiedTime;driveInfo.check=new Date().toLocaleString();cloudChanged=!master||master.id!==verifiedId||master.version!==verifiedVersion;checked=true;driveInfo.summary=cloudChanged?'Cloud version needs reconciliation.':dirty?'Local changes awaiting upload.':'Cloud version unchanged.';if(!cloudStatus.startsWith('Conflict'))status('Cloud checked');paintInfo();}catch(e){checked=false;status('Sync paused: '+e.message);}finally{checking=false;headerStatus();}}
+async function headerAction(){if(!navigator.onLine){msg('Offline. Saved changes remain on this device.');return;}if(!enabled||!token||Date.now()>expiry-60000){connectDrive();return;}if(cloudStatus.startsWith('Conflict')){showConflicts();return;}if(!dirty&&!cloudChanged&&missingCount()){go('sync');return;}await syncDrive();}
+async function checkCloud(){if(!ready||!accountVerified||!enabled||checking||syncing||committing||!navigator.onLine)return;if(!token||Date.now()>expiry-60000){checked=false;headerStatus();return;}checking=true;headerStatus();try{let root=(await find('LocoDex Public Alpha','root'))?.id;let master=root?await find('LocoDex_Database.json',root):null;driveInfo.root=root;driveInfo.modified=master?.modifiedTime;driveInfo.check=new Date().toLocaleString();cloudChanged=!master||master.id!==verifiedId||master.version!==verifiedVersion;checked=true;driveInfo.summary=cloudChanged?'Cloud version needs reconciliation.':dirty?'Local changes awaiting upload.':'Cloud version unchanged.';if(!cloudStatus.startsWith('Conflict'))status(missingCount()?'Cloud checked — '+missingCount()+' original(s) unavailable':'Cloud checked');paintInfo();}catch(e){checked=false;status('Sync paused: '+e.message);}finally{checking=false;headerStatus();}}
 async function automaticCheck(){if(document.hidden)return;await checkCloud();if(prefs.auto&&(dirty||cloudChanged)&&!cloudStatus.startsWith('Conflict'))await syncDrive();}
 function scheduleDrive(){clearTimeout(timer);if(prefs.auto&&!document.hidden)timer=setTimeout(automaticCheck,60000);}
 async function savePrefs(){prefs.auto=$('autoDrive').checked;await put('drivePrefs33',prefs);if(prefs.auto)scheduleDrive();else clearTimeout(timer);}
@@ -28,11 +28,159 @@ function resetPoll(){clearInterval(poll);poll=setInterval(automaticCheck,600000)
 // Canonical content includes media bytes, not storage representation.
 function stable(x){if(Array.isArray(x))return x.map(stable);if(x&&typeof x==='object')return Object.fromEntries(Object.keys(x).sort().filter(k=>x[k]!==undefined).map(k=>[k,stable(x[k])]));return x;}
 const digest=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).map(x=>x.toString(16).padStart(2,'0')).join('');
+// Media identity is independent of location, cache state and recovery annotations.
+function localBytes(m){return m?.blob instanceof Blob||typeof m?.data==='string'&&m.data.startsWith('data:')||typeof m?.encoded==='string'&&m.encoded.startsWith('data:');}
+async function mediaBlob(m){if(m?.blob instanceof Blob)return m.blob;if(localBytes(m))return (await fetch(m.data||m.encoded)).blob();return null;}
+const hashBlob=async b=>digest(await b.arrayBuffer());
 let mediaHashes=new Map();
-async function contentSig(r){let x=clone(r);for(let k of ['revision','parentRevision','updatedAt'])delete x[k];for(let m of x.media||[]){let b=m.blob instanceof Blob?m.blob:m.data?await (await fetch(m.data)).blob():m.encoded?await (await fetch(m.encoded)).blob():null;let hash;if(b)hash=await digest(await b.arrayBuffer());else if(m.contentHash){hash=m.contentHash;}else if(m.driveId){if(!mediaHashes.has(m.driveId))mediaHashes.set(m.driveId,digest(await (await req(API+'/files/'+m.driveId+'?alt=media')).arrayBuffer()));hash=await mediaHashes.get(m.driveId);}delete m.blob;delete m.data;delete m.encoded;delete m.driveId;delete m.thumbnail;m.contentHash=hash||null;}return digest(new TextEncoder().encode(JSON.stringify(stable(x))));}
+function missingError(e){return e?.httpStatus===404||e?.missingMedia===true;}
+async function cloudFile(id){let f=await (await req(API+'/files/'+encodeURIComponent(id)+'?fields=id,trashed')).json();if(f.trashed){let e=Error('Cloud file is in Trash');e.missingMedia=true;throw e;}return f;}
+async function cloudBlob(id){return (await req(API+'/files/'+encodeURIComponent(id)+'?alt=media')).blob();}
+async function contentSig(r,originalIndex){
+  let x=clone(r);for(let k of ['revision','parentRevision','updatedAt'])delete x[k];
+  for(let m of x.media||[]){
+    let b=await mediaBlob(m),hash=b?await hashBlob(b):m.contentHash;
+    if(!hash&&m.driveId){
+      if(!mediaHashes.has(m.driveId))mediaHashes.set(m.driveId,(async()=>{try{return await hashBlob(await cloudBlob(m.driveId));}catch(e){if(!missingError(e))throw e;return null;}})());
+      hash=await mediaHashes.get(m.driveId);
+      if(!hash&&originalIndex){let original=await matchingOriginal(r,m,originalIndex);if(original)hash=await hashBlob(original);}
+    }
+    // Unknown originals cannot masquerade as known content or unrelated missing files.
+    if(!hash&&(m.driveId||m.recoveryDriveId))hash='unavailable:'+ (m.driveId||m.recoveryDriveId);
+    for(let k of ['blob','data','encoded','driveId','thumbnail','missingOriginal','recoveryDriveId'])delete m[k];
+    m.contentHash=hash||null;
+  }
+  return digest(new TextEncoder().encode(JSON.stringify(stable(x))));
+}
+function mediaRows(collection){return (collection?.sightings||[]).flatMap(s=>(s.media||[]).map(m=>({s,m})));}
+function missingCount(collection=data){return mediaRows(collection).filter(({m})=>m.missingOriginal&&!localBytes(m)).length;}
+function indexOriginals(collections){
+  let map=new Map();
+  for(let c of collections)for(let {s,m} of mediaRows(c))if(localBytes(m)){
+    let key=JSON.stringify([s.id,m.id]);if(!map.has(key))map.set(key,[]);map.get(key).push(m);
+  }return map;
+}
+async function matchingOriginal(s,m,index){
+  let own=await mediaBlob(m);
+  if(own){let hash=await hashBlob(own);if(m.contentHash&&m.contentHash!==hash)throw Error('Local original differs from stored checksum: '+(m.name||m.id)+'. Export local backup and review.');return own;}
+  for(let candidate of index.get(JSON.stringify([s.id,m.id]))||[]){
+    let b=await mediaBlob(candidate),hash=await hashBlob(b);
+    if(m.contentHash?hash===m.contentHash:([m.driveId,m.recoveryDriveId].filter(Boolean).some(id=>id===candidate.driveId||id===candidate.recoveryDriveId)))return b;
+  }
+  return null;
+}
+async function uploadOriginal(m,b,parent){
+  let hash=await hashBlob(b),name=m.id+'-'+(m.name||'media');
+  // A file with the same name is not proof of identical bytes, especially after a manual move.
+  let candidates=await list('name = '+quote(name)+' and '+quote(parent)+' in parents');
+  for(let f of candidates){try{if(await hashBlob(await cloudBlob(f.id))===hash)return {id:f.id,hash};}catch(e){if(!missingError(e))throw e;}}
+  let f=await upload(name,parent,b);if(!f.id)throw Error('No Drive ID returned for '+name);
+  return {id:f.id,hash};
+}
+async function ensureThumbnail(m,b){
+  if(m.thumbnail||!/^(image|video)\//.test(m.type||''))return;
+  let url=URL.createObjectURL(b);
+  try{m.thumbnail=await encodeBlob(await (m.type.startsWith('video/')?videoThumbnail(url):displayDerivative(url,400)));}
+  catch(e){console.warn('Thumbnail unavailable',m.name,e);}finally{URL.revokeObjectURL(url);}
+}
+function writeSyncState(values){return new Promise((resolve,reject)=>{let t=db.transaction('state','readwrite'),o=t.objectStore('state');for(let [k,v] of Object.entries(values))o.put(v,k);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
 function decide(l,r,a,b,old){if(a===b)return 'equal';if(old?.hash===a)return 'remote';if(old?.hash===b)return 'local';if(r.parentRevision&&r.parentRevision===l.revision)return 'remote';if(l.parentRevision&&l.parentRevision===r.revision)return 'local';if(typeof old==='string'){if(old===l.revision||old===JSON.stringify(l))return 'remote';if(old===r.revision||old===JSON.stringify(r))return 'local';}return 'conflict';}
 let driveInfo={};function paintInfo(){let el=$('driveInfo');if(!el)return;el.textContent=driveInfo.summary||'';let link=$('driveFolder');if(link&&driveInfo.root){link.href='https://drive.google.com/drive/folders/'+driveInfo.root;link.hidden=false;}let t=$('driveTimes');if(t)t.textContent='Last successful check: '+(driveInfo.check||'—')+' | Cloud modified: '+(driveInfo.modified?new Date(driveInfo.modified).toLocaleString():'—');}
-async function syncDrive(){if(!accountVerified||connecting||!enabled||checking||syncing||committing||busy||$('editor').open||$('viewer').open)return;if(!navigator.onLine){status('Offline — saved locally');return;}if(!token||Date.now()>expiry-60000){status('Reconnect Google Drive to sync');return;}syncing=true;status('Synchronizing…');try{status('Synchronizing: locating cloud folders…');let root=await folder('LocoDex Public Alpha','root');let master=await find('LocoDex_Database.json',root);if(!dirty&&!mediaRefresh&&master&&master.id===verifiedId&&master.version===verifiedVersion){if(!await get('syncedSnapshot34'))await put('syncedSnapshot34',{collection:clone(data),base:await get('driveBase')||{}});checked=true;cloudChanged=false;driveInfo.check=new Date().toLocaleString();driveInfo.modified=master.modifiedTime;driveInfo.summary='Cloud version unchanged; no download or upload required.';status('Synced '+new Date().toLocaleTimeString());paintInfo();return;}let photos=await folder('Photographs',root),videos=await folder('Videos',root),backups=await folder('Backups',root);status('Synchronizing: reading cloud database…');let remote=master?await (await req(API+'/files/'+master.id+'?alt=media')).json():{roster:[],sightings:[]};remote=normalize(remote);let originalRemote=JSON.stringify(remote);driveInfo.root=root;driveInfo.modified=master?.modifiedTime;paintInfo();mediaHashes=new Map();status('Synchronizing: checking media references…');for(let s of remote.sightings)for(let m of s.media||[]){if(!m.driveId)continue;try{await req(API+'/files/'+encodeURIComponent(m.driveId)+'?fields=id');}catch(e){if(e.httpStatus!==404)throw e;let ls=data.sightings.find(x=>x.id===s.id&&x.revision===s.revision);let lm=ls?.media?.find(x=>x.id===m.id);let b=lm?.blob instanceof Blob?lm.blob:lm?.data?await (await fetch(lm.data)).blob():null;if(!b)throw Error('Missing cloud media: '+(m.name||m.id)+'. Sync from the device holding the original photograph or video. '+e.message);m.blob=b;delete m.driveId;}}let base=await get('driveBase')||{}, conflicts=[], stats={download:0,upload:0,equal:0};let next={};for(let [k,key] of [['roster','unitId'],['sightings','id']]){let map=new Map(data[k].map(r=>[r[key],r]));for(let r of remote[k]){let l=map.get(r[key]);if(!l){map.set(r[key],r);stats.download++;continue;}let a=await contentSig(l),b=await contentSig(r),old=base[k]?.[r[key]],choice=decide(l,r,a,b,old);if(choice==='equal'){map.set(r[key],r);stats.equal++;}else if(choice==='remote'){map.set(r[key],r);stats.download++;}else if(choice==='local'){stats.upload++;}else conflicts.push({key:r[key],local:l,incoming:r,cloud:true,remoteHash:b});}stats.upload+=data[k].filter(l=>!remote[k].some(r=>r[key]===l[key])).length;next[k]=[...map.values()];}if(conflicts.length){for(let c of conflicts)for(let m of c.incoming.media||[])if(m.driveId&&!m.blob)m.blob=await (await req(API+'/files/'+m.driveId+'?alt=media')).blob();await put('conflicts',(await get('conflicts')||[]).filter(c=>c.cloud===false).concat(conflicts));status('Conflict — cloud unchanged; review records');return;}status('Synchronizing: uploading media…');let cloud=clone(next);for(let s of cloud.sightings)for(let m of s.media||[]){if(m.driveId){try{await req(API+'/files/'+encodeURIComponent(m.driveId)+'?fields=id');}catch(e){if(e.httpStatus!==404||!(m.blob instanceof Blob||m.data))throw e;delete m.driveId;}}if(!m.driveId){let blob=m.blob instanceof Blob?m.blob:m.data?await (await fetch(m.data)).blob():null;if(blob){let parent=m.type?.startsWith('video/')?videos:photos;let name=m.id+'-'+(m.name||'media');let existing=await find(name,parent);status('Synchronizing: uploading '+name);m.driveId=existing?.id||(await upload(name,parent,blob)).id;if(!m.driveId)throw Error('No Drive ID returned for '+name);}else throw Error('Missing original media: '+(m.name||m.id));}let source=data.sightings.find(x=>x.id===s.id)?.media?.find(x=>x.id===m.id);let bytes=m.blob instanceof Blob?m.blob:(source?.driveId===m.driveId&&source.blob instanceof Blob?source.blob:null);if(!m.contentHash||(!m.thumbnail&&/^(image|video)\//.test(m.type||''))){bytes=bytes||await (await req(API+'/files/'+m.driveId+'?alt=media')).blob();m.contentHash=await digest(await bytes.arrayBuffer());if(!m.thumbnail&&/^(image|video)\//.test(m.type||'')){let url=URL.createObjectURL(bytes);try{m.thumbnail=await encodeBlob(await (m.type.startsWith('video/')?videoThumbnail(url):displayDerivative(url,400)));}catch(e){console.warn('Thumbnail unavailable',m.name,e);}finally{URL.revokeObjectURL(url);}}}delete m.blob;if(m.driveId)delete m.data;}let local=clone(cloud);for(let s of local.sightings)for(let m of s.media||[]){let existing=data.sightings.find(x=>x.id===s.id)?.media?.find(x=>x.id===m.id);if(existing?.blob&&(existing.driveId===m.driveId||(!existing.driveId&&await digest(await existing.blob.arrayBuffer())===m.contentHash)))m.blob=existing.blob;else if(m.driveId&&prefs.mediaMode==='full'){status('Synchronizing: downloading '+(m.name||m.id));m.blob=await (await req(API+'/files/'+m.driveId+'?alt=media')).blob();}}if($('editor').open||busy)throw Error('Local editing in progress; retry');let latest=await find('LocoDex_Database.json',root);if(latest?.id!==master?.id||latest?.version!==master?.version)throw Error('Cloud changed during sync; retry');if(!master||originalRemote!==JSON.stringify(cloud)){if(master){await upload('Backup-'+Date.now()+'.json',backups,jsonBlob(JSON.parse(originalRemote)));}await upload('LocoDex_Database.json',root,jsonBlob({app:'LocoDex',version:3, ...cloud}),master?.id);let bs=(await list(quote(backups)+' in parents')).filter(x=>/^Backup-\d+\.json$/.test(x.name)).sort((a,b)=>b.name.localeCompare(a.name));for(let b of bs.slice(5))await req(API+'/files/'+b.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{"trashed":true}'});}await put('recovery',data);await put('collection',local);data=local;let newBase={};for(let [k,key] of [['roster','unitId'],['sightings','id']]){newBase[k]={};for(let r of local[k])newBase[k][r[key]]={hash:await contentSig(r),revision:r.revision||null};}await put('driveBase',newBase);await put('syncedSnapshot34',{collection:local,base:newBase});await put('conflicts',(await get('conflicts')||[]).filter(c=>c.cloud===false));let current=await find('LocoDex_Database.json',root);verifiedId=current?.id;verifiedVersion=current?.version;await put('driveVerified33',{id:verifiedId,version:verifiedVersion});dirty=false;mediaRefresh=false;checked=true;cloudChanged=false;await put('drivePending',false);driveInfo.modified=current?.modifiedTime;driveInfo.check=new Date().toLocaleString();driveInfo.summary=`Downloaded/updated: ${stats.download} · Local additions/updates: ${stats.upload} · Matched: ${stats.equal}`;render();status('Synced '+new Date().toLocaleTimeString());paintInfo();}catch(e){status('Sync paused: '+e.message);}finally{syncing=false;headerStatus();}}
+async function syncDrive(){
+  if(!ready||!accountVerified||connecting||!enabled||checking||syncing||committing||busy||$('editor').open||$('viewer').open||$('lightbox').open)return;
+  if(!navigator.onLine){status('Offline — saved locally');return;}
+  if(!token||Date.now()>expiry-60000){status('Reconnect Google Drive to sync');return;}
+  syncing=true;status('Synchronizing…');
+  try{
+    let root=await folder('LocoDex Public Alpha','root'),master=await find('LocoDex_Database.json',root);
+    // Always check references on an explicit sync, even when the master revision is unchanged.
+    let photos=await folder('Photographs',root),videos=await folder('Videos',root),backups=await folder('Backups',root);
+    status('Synchronizing: reading cloud database…');
+    let remote=normalize(master?await (await req(API+'/files/'+master.id+'?alt=media')).json():{roster:[],sightings:[]});
+    let originalRemote=JSON.stringify(remote);driveInfo.root=root;driveInfo.modified=master?.modifiedTime;paintInfo();mediaHashes=new Map();
+    let snap=await get('syncedSnapshot34'),originals=indexOriginals([data,snap?.collection,await get('recovery')]);
+    let base=await get('driveBase')||{}, conflicts=[],stats={download:0,upload:0,equal:0},next={};
+    // Reconcile records first; never demand obsolete media from a record whose newer revision wins.
+    for(let [k,key] of [['roster','unitId'],['sightings','id']]){
+      let map=new Map(data[k].map(r=>[r[key],r]));
+      for(let r of remote[k]){
+        let l=map.get(r[key]);if(!l){map.set(r[key],r);stats.download++;continue;}
+        let a=await contentSig(l,originals),b=await contentSig(r,originals),choice=decide(l,r,a,b,base[k]?.[r[key]]);
+        if(choice==='equal'){map.set(r[key],r);stats.equal++;}
+        else if(choice==='remote'){map.set(r[key],r);stats.download++;}
+        else if(choice==='local'){stats.upload++;}
+        else conflicts.push({key:r[key],local:l,incoming:r,cloud:true,remoteHash:b});
+      }
+      stats.upload+=data[k].filter(l=>!remote[k].some(r=>r[key]===l[key])).length;next[k]=[...map.values()];
+    }
+    if(conflicts.length){
+      // Preserve incoming references and metadata even if an original cannot be downloaded.
+      await put('conflicts',(await get('conflicts')||[]).filter(c=>c.cloud===false).concat(conflicts));
+      status('Conflict — cloud unchanged; review records');return;
+    }
+    let cloud=clone(next),local=clone(next),repaired=0,unavailable=0;
+    status('Synchronizing: validating selected media…');
+    for(let i=0;i<cloud.sightings.length;i++){
+      let s=cloud.sightings[i];
+      for(let j=0;j<(s.media||[]).length;j++){
+        let m=s.media[j],b=await matchingOriginal(s,m,originals),hadLocal=!!b,oldId=m.driveId,valid=false;
+        if(m.driveId){
+          try{await cloudFile(m.driveId);valid=true;}catch(e){if(!missingError(e))throw e;}
+        }
+        if(!valid&&b){
+          let parent=m.type?.startsWith('video/')?videos:photos;
+          status('Synchronizing: '+(oldId?'repairing ':'uploading ')+(m.name||m.id));
+          let f=await uploadOriginal(m,b,parent);m.driveId=f.id;m.contentHash=f.hash;valid=true;
+          if(oldId||m.recoveryDriveId||m.missingOriginal)repaired++;
+        }
+        if(valid){
+          // Existing local bytes are kept even in Storage Saver mode. Verify downloaded bytes
+          // against a known checksum; a changed cloud file is not silently accepted.
+          let needs=!m.contentHash||(!m.thumbnail&&/^(image|video)\//.test(m.type||''))||prefs.mediaMode==='full';
+          if(!b&&needs){
+            try{b=await cloudBlob(m.driveId);}catch(e){if(!missingError(e))throw e;valid=false;}
+          }
+          if(b&&valid){
+            let hash=await hashBlob(b);
+            if(m.contentHash&&m.contentHash!==hash)throw Error('Cloud original checksum mismatch: '+(m.name||m.id)+'. No database changes made.');
+            m.contentHash=hash;await ensureThumbnail(m,b);
+          }
+        }
+        if(!valid){
+          // Retain the original reference and thumbnail as recovery evidence. Never substitute
+          // a thumbnail for an original or discard the sighting just because Drive returns 404.
+          m.missingOriginal=true;unavailable++;
+        }else{delete m.missingOriginal;delete m.recoveryDriveId;}
+        delete m.blob;delete m.data;delete m.encoded;
+        let lm=clone(m);if(b&&(hadLocal||prefs.mediaMode==='full'))lm.blob=b;
+        local.sightings[i].media[j]=lm;
+      }
+    }
+    // Compute baseline before any database write, so hashing errors cannot leave a partial local commit.
+    let newBase={};
+    for(let [k,key] of [['roster','unitId'],['sightings','id']]){
+      newBase[k]={};for(let r of local[k])newBase[k][r[key]]={hash:await contentSig(r),revision:r.revision||null};
+    }
+    if($('editor').open||$('viewer').open||$('lightbox').open||busy)throw Error('Local editing in progress; retry');
+    let latest=await find('LocoDex_Database.json',root);
+    if(latest?.id!==master?.id||latest?.version!==master?.version)throw Error('Cloud changed during sync; retry');
+    let written=master;
+    if(!master||originalRemote!==JSON.stringify(cloud)){
+      if(master)await upload('Backup-'+Date.now()+'.json',backups,jsonBlob(JSON.parse(originalRemote)));
+      written=await upload('LocoDex_Database.json',root,jsonBlob({app:'LocoDex',version:3,...cloud}),master?.id);
+    }
+    let current=await find('LocoDex_Database.json',root);
+    if(!current||current.id!==written.id||current.version!==written.version)throw Error('Cloud changed after write; local changes retained, retry');
+    let remaining=(await get('conflicts')||[]).filter(c=>c.cloud===false);
+    await writeSyncState({recovery:data,collection:local,driveBase:newBase,syncedSnapshot34:{collection:local,base:newBase},conflicts:remaining,driveVerified33:{id:current.id,version:current.version},drivePending:false});
+    data=local;verifiedId=current.id;verifiedVersion=current.version;dirty=false;mediaRefresh=false;checked=true;cloudChanged=false;
+    driveInfo.modified=current.modifiedTime;driveInfo.check=new Date().toLocaleString();
+    driveInfo.summary='Downloaded/updated: '+stats.download+' · Local additions/updates: '+stats.upload+' · Matched: '+stats.equal+' · Media repaired: '+repaired+' · Originals unavailable: '+unavailable;
+    render();status(unavailable?'Synced records — '+unavailable+' original(s) unavailable; see Sync > Media integrity':'Synced '+new Date().toLocaleTimeString());paintInfo();
+    // Recovery release: retain all existing cloud backup JSON files. No automatic pruning.
+  }catch(e){status('Sync paused: '+e.message);}
+  finally{syncing=false;headerStatus();}
+}
 const prevCommit=commit;commit=async function(n){if(syncing)throw Error('Synchronization in progress; retry in a moment');committing=true;try{if(!dirty&&!await get('syncedSnapshot34'))await put('syncedSnapshot34',{collection:clone(data),base:await get('driveBase')||{}});await put('drivePending',true);dirty=true;await prevCommit(n);if(cloudStatus.startsWith('Conflict'))status('Local changes saved; sync again after review');headerStatus();scheduleDrive();}finally{committing=false;}};
 const prevRender=render;render=function(){prevRender();if(page==='sync'){let p=document.createElement('div');p.className='panel';p.innerHTML='<h3>Google Drive</h3><p id="cloudStatus"></p><button class="primary" onclick="connectDrive()">Connect / reconnect Google Drive</button> <button onclick="syncDrive()">Sync now</button> <button onclick="disconnectDrive()">Disconnect</button><p id="boundAccount"></p><p>LocoDex Public Alpha/LocoDex_Database.json</p><a id="driveFolder" hidden target="_blank" rel="noopener">Open Drive folder</a><p id="driveTimes"></p><p id="driveInfo"></p><h3>Synchronization preferences</h3><label><input id="autoDrive" type="checkbox" onchange="savePrefs()"> Optional automatic transfers</label><p class="muted">Cloud version checked on return and every 10 minutes while active. By default, press the header button to transfer changes. Keep the app visible until finished.</p>'; $('main').firstElementChild.after(p);$('cloudStatus').textContent=CLIENT?cloudStatus:'Local mode — cloud authorization not configured';if(!CLIENT){p.querySelectorAll('button,input').forEach(el=>el.disabled=true);}$('boundAccount').textContent=boundAccount?'Linked account: '+(boundAccount.email||boundAccount.name||'Verified Google account')+' — use a separate browser profile for another account.':'No account linked yet.';$('autoDrive').checked=prefs.auto;let section=document.createElement('div');section.innerHTML='<h3>Media storage (this device)</h3><select id="mediaMode"><option value="full">Full Offline</option><option value="saver">Storage Saver — thumbnails and on-demand originals</option></select><p class="muted">Existing downloaded originals are retained. Storage Saver avoids downloading new originals. Opening cloud media requires a connected account.</p>';p.append(section);$('mediaMode').value=prefs.mediaMode;$('mediaMode').onchange=async()=>{if(syncing||checking||committing){$('mediaMode').value=prefs.mediaMode;return;}prefs.mediaMode=$('mediaMode').value;await put('drivePrefs33',prefs);mediaRefresh=true;msg('Storage preference saved. Sync to apply.');};paintInfo();}};
 window.addEventListener('online',automaticCheck);window.addEventListener('offline',()=>{checked=false;headerStatus();});document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else automaticCheck();});window.addEventListener('focus',automaticCheck);
@@ -44,3 +192,64 @@ let mediaRefresh=false;
 async function fetchOriginal(id){if(!accountVerified||!token||Date.now()>expiry-60000)throw Error('Reconnect Google Drive to view original media');return (await req(API+'/files/'+encodeURIComponent(id)+'?alt=media')).blob();}
 
 function videoThumbnail(url){return new Promise((resolve,reject)=>{let v=document.createElement('video'),done=false;let timer=setTimeout(()=>finish(Error('Video thumbnail timed out')),8000);function finish(err,b){if(done)return;done=true;clearTimeout(timer);v.removeAttribute('src');v.load();err?reject(err):resolve(b)}v.muted=true;v.playsInline=true;v.preload='auto';v.onerror=()=>finish(Error('Video decoding unavailable'));v.onloadeddata=()=>{try{let c=document.createElement('canvas'),scale=Math.min(1,400/Math.max(v.videoWidth,v.videoHeight));c.width=Math.max(1,Math.round(v.videoWidth*scale));c.height=Math.max(1,Math.round(v.videoHeight*scale));c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>b?finish(null,b):finish(Error('Thumbnail encoding failed')),'image/jpeg',0.8)}catch(e){finish(e)}};v.src=url;});}
+
+// Read-only diagnostics. No upload, deletion, account change or collection write.
+let integrityResults=null;
+function renderIntegrity(){
+  let host=$('integrityResults');if(!host)return;host.replaceChildren();
+  let rows=integrityResults;
+  if(!rows){let p=document.createElement('p');p.className='muted';p.textContent='Marked unavailable: '+missingCount()+'. Run the check to inspect local originals and Drive references.';host.append(p);return;}
+  let summary=document.createElement('p'),issues=rows.filter(r=>!r.local&&(r.cloud!=='Accessible')||r.cloud==='Not found / inaccessible'||r.cloud==='In Trash'||r.cloud.startsWith('Check failed:'));
+  summary.textContent=rows.length+' media records · '+rows.filter(r=>r.local).length+' stored locally · '+rows.filter(r=>r.cloud==='Accessible').length+' accessible in Drive · '+issues.length+' to review / verify.';
+  host.append(summary);
+  for(let r of issues){
+    let panel=document.createElement('div');panel.className='panel';
+    let title=document.createElement('b');title.textContent=r.name;panel.append(title);
+    let detail=document.createElement('p');detail.textContent=[r.sighting,r.local?'Local original available':'No local original','Drive: '+r.cloud,r.thumbnail?'Thumbnail retained':'No thumbnail'].filter(Boolean).join(' · ');panel.append(detail);
+    if(!r.local){let label=document.createElement('label');label.textContent='Relink original from computer / phone';let input=document.createElement('input');input.type='file';input.accept='image/*,video/*';input.onchange=()=>relinkOriginal(r.sightingId,r.mediaId,input.files[0]);label.append(input);panel.append(label);}
+    host.append(panel);
+  }
+  if(!issues.length){let p=document.createElement('p');p.textContent='No missing originals detected in this check.';host.append(p);}
+}
+async function inspectMedia(){
+  if(busy||syncing||checking||committing||!ready)return;
+  busy=true;integrityResults=null;
+  let host=$('integrityResults');if(host)host.textContent='Checking media references…';
+  try{
+    let rows=[],online=accountVerified&&token&&navigator.onLine&&Date.now()<expiry-60000;
+    for(let {s,m} of mediaRows(data)){
+      if($('integrityResults'))$('integrityResults').textContent='Checking '+(rows.length+1)+'…';
+      let cloud=m.driveId?'Not checked (connect Drive)':'No active reference';
+      if(m.driveId&&online){
+        try{await cloudFile(m.driveId);cloud='Accessible';}
+        catch(e){cloud=e.missingMedia?'In Trash':e.httpStatus===404?'Not found / inaccessible':'Check failed: '+e.message;}
+      }
+      rows.push({sightingId:s.id,mediaId:m.id,name:m.name||m.id,sighting:[units(s).join(', '),s.dateTime,s.deleted?'Deleted sighting':''].filter(Boolean).join(' · '),local:!!localBytes(m),thumbnail:!!m.thumbnail,cloud});
+    }
+    integrityResults=rows;renderIntegrity();msg('Media integrity check complete. No records changed.');
+  }catch(e){fail(e)}finally{busy=false;}
+}
+async function relinkOriginal(sid,mid,file){
+  if(!file||busy||syncing||checking||committing)return;
+  busy=true;
+  try{
+    let n=clone(data),s=n.sightings.find(s=>s.id===sid),m=s?.media?.find(m=>m.id===mid);
+    if(!m)throw Error('Media record no longer exists. Check again.');
+    if(localBytes(m))throw Error('This media already has a local original.');
+    if(!file.size||!/^(image|video)\//.test(file.type)||m.type&&file.type.split('/')[0]!==m.type.split('/')[0])throw Error('Select an original of the same media type.');
+    let hash=await hashBlob(file);
+    if(m.contentHash&&hash!==m.contentHash)throw Error('The selected file does not match the original checksum. Choose the unchanged original, not an edited copy or thumbnail.');
+    if(!confirm((m.contentHash?'The checksum matches the original.':'No original checksum is available. Confirm that this is the exact original file.')+' Relink '+(m.name||m.id)+'? This retains the existing sighting, assignments and media ID.'))return;
+    await put('recovery',data);m.blob=file;m.contentHash=hash;if(m.driveId)m.recoveryDriveId=m.driveId;delete m.driveId;delete m.missingOriginal;delete m.data;delete m.encoded;
+    // Relinking restores storage rather than editing sighting content; keep its revision ancestry.
+    integrityResults=null;await commit(n);msg('Original relinked locally. Sync to upload it.');
+  }catch(e){fail(e)}finally{busy=false;renderIntegrity();}
+}
+const renderBeforeIntegrity=render;render=function(){
+  renderBeforeIntegrity();
+  if(page==='sync'){
+    let panel=document.createElement('div');panel.className='panel';
+    panel.innerHTML='<h3>Media integrity</h3><p class="muted">Read-only check of original availability. Connect Drive to verify cloud references. Relink an unavailable original using its backup file; existing sighting and roster associations stay intact.</p><button onclick="inspectMedia()">Check media integrity</button><div id="integrityResults"></div>';
+    $('main').append(panel);renderIntegrity();
+  }
+};
