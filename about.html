@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Personal railfan log | LocoDex</title>
+<link rel="icon" href="locodex-logo.png" type="image/png">
+<style>
+:root{color-scheme:dark;--background:#0b1120;--panel:#152131;--text:#e5eaf2;--muted:#aebed0;--line:#334155;--accent:#fb923c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--text);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #fbbf24;outline-offset:4px}
+header{background:#101827;border-bottom:1px solid var(--line)}
+.top,main,footer{max-width:940px;margin:auto;padding:20px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:24px;color:var(--text);text-decoration:none}
+.brand img{width:44px;height:44px}
+.brand span span{color:var(--accent)}
+nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}nav a{color:var(--text);font-size:14px}
+main{padding-top:42px;padding-bottom:40px}
+h1,h2,h3{line-height:1.2}h1{font-size:clamp(31px,5vw,48px);letter-spacing:-.03em;margin:0 0 16px}
+h2{font-size:23px;margin:32px 0 12px}h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 16px}ul,ol{padding-left:23px}li{margin:.5em 0}
+.hero{padding:clamp(24px,5vw,46px);background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.lead{font-size:19px;max-width:660px;color:var(--muted)}
+.action{display:inline-block;margin:5px 0 4px;background:#f97316;color:#101827;font-weight:750;text-decoration:none;padding:13px 24px;border-radius:9px}
+.action:hover{background:#fb923c}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
+.card{background:var(--panel);padding:20px;border:1px solid var(--line);border-radius:12px}
+.card p:last-child{margin-bottom:0}.muted,.date{color:var(--muted)}
+.document{max-width:790px}.document h1{font-size:36px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px}
+footer div{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:500px){.top,main,footer{padding-left:16px;padding-right:16px}main{padding-top:25px}nav{gap:15px}.action{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<header><div class="top"><a class="brand" href="about.html"><img src="locodex-logo.png" width="44" height="44" alt=""><span>Loco<span>Dex</span></span></a><nav aria-label="Main navigation"><a href="index.html">Open app</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav></div></header>
+<main>
+
+<section class="hero">
+<h1>Your railfanning collection,<br>wherever you go.</h1>
+<p class="lead">Capture rail sightings, photographs and videos on your phone. At home, organize your rail roster and browse your collection on a larger screen.</p>
+<a class="action" href="index.html">Open LocoDex</a>
+<p class="muted">Development preview · Android, iPhone and desktop web browsers. Google Drive sync may be limited to approved testers while authorization is being prepared.</p>
+</section>
+<h2>Built for the field and the desktop</h2>
+<div class="grid">
+<section class="card"><h3>Record a sighting</h3><p>Capture or import media, record the date, time and location, and identify equipment in a consist.</p></section>
+<section class="card"><h3>Build your rail roster</h3><p>Catalog locomotives, cabooses, freight cars and other rail equipment. Link sightings and photographs to one or more entries.</p></section>
+<section class="card"><h3>Manage your media</h3><p>Browse photographs and videos, choose primary roster images, import camera files and review sightings on your computer.</p></section>
+</div>
+<h2>Get started</h2>
+<ol><li><a href="index.html">Open the app</a> in a supported phone or desktop browser.</li><li>On Android, use the browser menu to find Install app or Add to home screen. On iPhone, open the app in Safari and look for Add to Home Screen in the Share menu. The exact options depend on your browser and device.</li><li>Start recording locally, or open Sync to connect your own Google Drive when authorized. Use the same Google account on your phone and computer, and synchronize before switching devices.</li></ol>
+<h2>Your collection is yours</h2>
+<p>LocoDex works as a private, single-user catalog rather than a shared social network. The app stores your records on your device. Connecting Google Drive is optional and lets LocoDex transfer the collection, media and backups between your own devices. It requests limited, file-specific Drive access, not permission to read your entire Drive. The developer does not operate a server that collects your sightings or media.</p>
+<p>Read the <a href="privacy.html">Privacy policy</a> for details about account data, storage and deletion. Questions about the preview? <a href="mailto:roundhousecompany@gmail.com">Contact the developer</a>.</p>
+
+</main>
+<footer><span>LocoDex · Independent railfan application</span><div><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a><a href="mailto:roundhousecompany@gmail.com">Contact</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Privacy policy | LocoDex</title>
+<link rel="icon" href="locodex-logo.png" type="image/png">
+<style>
+:root{color-scheme:dark;--background:#0b1120;--panel:#152131;--text:#e5eaf2;--muted:#aebed0;--line:#334155;--accent:#fb923c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--text);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #fbbf24;outline-offset:4px}
+header{background:#101827;border-bottom:1px solid var(--line)}
+.top,main,footer{max-width:940px;margin:auto;padding:20px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:24px;color:var(--text);text-decoration:none}
+.brand img{width:44px;height:44px}
+.brand span span{color:var(--accent)}
+nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}nav a{color:var(--text);font-size:14px}
+main{padding-top:42px;padding-bottom:40px}
+h1,h2,h3{line-height:1.2}h1{font-size:clamp(31px,5vw,48px);letter-spacing:-.03em;margin:0 0 16px}
+h2{font-size:23px;margin:32px 0 12px}h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 16px}ul,ol{padding-left:23px}li{margin:.5em 0}
+.hero{padding:clamp(24px,5vw,46px);background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.lead{font-size:19px;max-width:660px;color:var(--muted)}
+.action{display:inline-block;margin:5px 0 4px;background:#f97316;color:#101827;font-weight:750;text-decoration:none;padding:13px 24px;border-radius:9px}
+.action:hover{background:#fb923c}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
+.card{background:var(--panel);padding:20px;border:1px solid var(--line);border-radius:12px}
+.card p:last-child{margin-bottom:0}.muted,.date{color:var(--muted)}
+.document{max-width:790px}.document h1{font-size:36px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px}
+footer div{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:500px){.top,main,footer{padding-left:16px;padding-right:16px}main{padding-top:25px}nav{gap:15px}.action{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<header><div class="top"><a class="brand" href="about.html"><img src="locodex-logo.png" width="44" height="44" alt=""><span>Loco<span>Dex</span></span></a><nav aria-label="Main navigation"><a href="index.html">Open app</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav></div></header>
+<main class="document">
+
+<h1>Privacy policy</h1>
+<p class="date">Effective December 23, 2026 · LocoDex development preview</p>
+<p>This policy describes the LocoDex public web application, operated by its independent developer, and how it handles information when you use the app at quietexile.github.io/locodex-public/. LocoDex is designed as a personal railfanning collection, not a public sharing service.</p>
+<h2>Information the app handles</h2>
+<ul>
+<li><strong>Collection data:</strong> sightings, equipment identifiers and descriptions, date and time, notes, photographs, videos, thumbnails, assignments and other details you enter or import.</li>
+<li><strong>Location:</strong> when you request GPS location and grant browser permission, the app can record the coordinates with that sighting. You can also enter location details manually. This version does not continuously track your position in the background.</li>
+<li><strong>Google account information:</strong> if you choose to connect Google Drive, the app obtains your account's email address, display name and stable Drive account identifier from Google to display and bind the local collection to the correct account. The account binding is stored on your device to prevent accidental synchronization with a different Google account.</li>
+<li><strong>Google Drive data:</strong> with your authorization, the app reads and updates the collection database, original media, thumbnails, backup files and related file metadata it is permitted to access. It uses an access token held in the running browser session to make the authorized requests. It does not ask for your Google password.</li>
+</ul>
+<h2>How information is used and stored</h2>
+<p>The app uses collection information to display, edit, organize, search, back up and synchronize your private railfanning records. Your local collection and preferences are kept in browser storage (IndexedDB), including locally available media and recovery copies. The service worker can cache application files so the app can be opened offline. Your device's storage preferences determine which originals are retained or downloaded locally.</p>
+<p>Connecting Drive is optional. LocoDex requests the Google Drive <code>drive.file</code> permission, which permits working with files the app creates or that are specifically made available to it by the user. The app creates its collection folder in your own Google Drive and uses it to store and synchronize your records and media. Authorized requests travel directly between the browser and Google's services. The developer does not operate a separate server that receives your collection, passwords or access tokens.</p>
+<h2>Sharing and third-party services</h2>
+<p>LocoDex does not sell Google user data, use it for advertising or disclose it to other LocoDex users. Google user data is used to provide the account-linking, catalog, backup and synchronization functions you request. LocoDex does not send your collection to a developer-operated analytics service.</p>
+<p>GitHub Pages delivers the application files. Google provides account authorization and Drive storage and may process information as described in its own policies. If you choose to open an external Google Maps or Search link, the relevant coordinates or search terms are sent to that service. Those providers may process technical access information under their own policies. If you email the developer for support, your email address, message and any attachments you voluntarily provide are received to respond to your request. Avoid sending private collection files unless needed for troubleshooting.</p>
+<p>See <a href="https://policies.google.com/privacy">Google's privacy policy</a> and <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a> for information about their services.</p>
+<h2>Retention, deletion and your choices</h2>
+<ul>
+<li>You can use LocoDex without connecting Drive. You can disconnect Google Drive within the app or revoke LocoDex's authorization in your <a href="https://myaccount.google.com/connections">Google Account connections</a>. Revocation stops future authorized access; it does not erase local records, the associated account binding or files already stored in Drive.</li>
+<li>Records remain on your device and, if synchronized, in your Drive until you remove them. Deleting a sighting or media reference in the app may retain deletion markers, original Drive files and recovery or backup copies for safe synchronization. Removing a reference is not necessarily permanent deletion of the original file.</li>
+<li>To remove all collection data, first decide whether to retain an independent backup, disconnect the app on every device, remove the relevant LocoDex files and backups from your Drive (and Trash if permanent deletion is intended), and clear the app's site storage on each device/browser profile. Clearing local storage also removes unsynchronized records and account binding; only do so after making and verifying any backup you want to retain. Any separately exported backups must be managed separately.</li>
+<li>You can control camera, photo selection and location permissions through your device or browser. You may decline these permissions and enter records manually.</li>
+<li>You may request that the developer delete support correspondence you previously sent, subject to any necessary record retention.</li>
+</ul>
+<h2>Security</h2>
+<p>The app uses HTTPS, Google's authorization mechanism and an account-binding check. It is your responsibility to secure access to your phone, computer, browser profile and Google account. Local records are not separately password-encrypted by LocoDex, and files stored in Drive are subject to your Google account and sharing settings. No method of storage is risk-free; retain independent copies of media and important records.</p>
+<h2>Google API data use</h2>
+<p>LocoDex's use and transfer of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
+<h2>Contact and updates</h2>
+<p>For questions about this policy, data handling or deletion of information provided to the developer, contact <a href="mailto:roundhousecompany@gmail.com">roundhousecompany@gmail.com</a>. If the app's data practices change, this policy will be updated here with a revised effective date.</p>
+
+</main>
+<footer><span>LocoDex · Independent railfan application</span><div><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a><a href="mailto:roundhousecompany@gmail.com">Contact</a></div></footer>
+</body>
+</html>
