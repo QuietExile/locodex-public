@@ -1,4 +1,4 @@
-/* LocoDex Beta 1: optional local setup and installation guide.
+/* LocoDex RC1: optional local setup and installation guide.
    Never calls commit, writes collection data, or initiates a Drive transfer automatically.
    Account authorization and synchronization use the existing, unmodified drive.js functions. */
 (() => {
@@ -21,7 +21,7 @@
   };
   const text = (id, value) => { const el=$(id); if (el.textContent !== value) el.textContent=value; };
   function online(){ return navigator.onLine !== false; }
-  function installed(){return installedThisSession || navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);}
+  function runningStandalone(){return navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);}
   function dismissed(){try{return inMemoryDismissed || localStorage.getItem(MARKER) === '1';}catch{return inMemoryDismissed;}}
   function rememberDismissal(){inMemoryDismissed=true;try{localStorage.setItem(MARKER,'1');}catch{/* private mode may deny storage */}}
   function otherDialogOpen(){return ['editor','viewer','lightbox','captureMenu'].some(id=>$(id)?.open);}
@@ -38,19 +38,33 @@
   }
   function refreshInstall(){
     const same=$('setupPlatform').value===actualPlatform;
-    const isInstalled=installed();
+    const isInstalled=runningStandalone() || installedThisSession;
     $('setupInstallButton').hidden=!same || isInstalled || !deferredInstall;
     $('setupInstallButton').disabled=installBusy;
     $('setupManual').hidden=isInstalled && same;
     setTone('setupInstallState',
-      isInstalled && same ? 'LocoDex is already installed or running as an installed app.' :
+      isInstalled && same ? 'Installation completed. Open the new LocoDex app icon to finish setup there. You may close this browser tab.' :
       installBusy ? 'Waiting for your browser’s install confirmation…' :
       installNote && same ? installNote :
-      deferredInstall && same ? 'Your browser supports installation. Tap Install LocoDex, then confirm.' :
-      'Use the browser instructions below if an install button is not available.',
+      deferredInstall && same ? 'Tap Install LocoDex below, confirm installation, then open the app icon to continue setup.' :
+      'To install LocoDex, follow the instructions below. If you prefer not to install, continue in your browser.',
       isInstalled && same ? 'good' : 'neutral');
   }
+  let backupReminder=null;
+  function refreshBackupReminder(){
+    if(page!=='sync' || !backupReminder)return;
+    const textValue=!ready?'Loading local collection…':
+      !boundAccount?'Local storage only. If your device is lost, damaged, reset or its browser data is cleared, your collection can be lost. Export a portable backup and save it off-device, or connect your own Google Drive and complete a sync.':
+      !verifiedId?'Drive is linked, but this device has not completed a verified sync. Complete a sync or export a portable backup to protect your collection.':
+      !connected()?'Google Drive is not currently connected. Previously synchronized data may still be in Drive; new local changes are not backed up until you reconnect and sync. Keep a portable backup off this device.':
+      '';
+    backupReminder.hidden=!textValue;
+    if(backupReminder.textContent!==textValue)backupReminder.textContent=textValue;
+  }
+  const originalHeaderStatus=headerStatus;
+  headerStatus=function(){originalHeaderStatus();refreshBackupReminder();};
   function refresh(){
+    refreshBackupReminder();
     if(!dialog.open)return;
     refreshInstall();
     const link=connected(), locked=blocked();
@@ -62,10 +76,14 @@
       link ? 'Google account connected.' : cloudStatus;
     setTone('setupConnectStatus',connectMessage,link?'good':(!online()||connecting?'warn':(/blocked|failed|paused|interrupted|unavailable/i.test(connectMessage)?'error':'neutral')));
     $('setupConnectButton').disabled=locked || !online() || link || !CLIENT;
+    $('setupConnectButton').hidden=link;
     text('setupConnectButton',connecting?'Connecting…':link?'Connected to Google Drive':boundAccount?'Reconnect Google Drive':'Connect Google Drive');
     $('setupNextSync').disabled=!link || locked || !online();
+    $('setupNextSync').hidden=!link;
     $('setupLocal').disabled=connecting || syncing;
-    text('setupLocal',boundAccount?'Open collection':'Use without Drive');
+    text('setupLocal',boundAccount?'Open collection without syncing':'Use local storage only');
+    text('setupLocalTitle',boundAccount?'Continue without syncing':'Local storage only — no Google account needed');
+    text('setupLocalWarning',boundAccount?'Any changes not yet synchronized can be lost if the device is lost, damaged, reset or its site data is cleared. Previously synced data may remain in Drive.':"Your records, photos and videos are stored in this device's app/browser data. If the device is lost, damaged, reset or its site data is cleared, your collection can be permanently lost.");
     $('setupMediaMode').disabled=locked || !online();
     if(!savingMedia && $('setupMediaMode').value!==prefs.mediaMode)$('setupMediaMode').value=prefs.mediaMode;
     const done=reconciled();
@@ -91,9 +109,11 @@
   function showStep(i){
     step=i;
     stepIds.forEach((id,j)=>{$(id).hidden=j!==i;});
-    text('setupTitle',i===0?'Welcome to LocoDex':'LocoDex setup');
-    text('setupStepLabel','Step '+(i+1)+' of 3');
-    dialog.querySelectorAll('.setup-progress span').forEach((el,j)=>el.classList.toggle('current',j<=i));
+    const skipInstall=runningStandalone();
+    text('setupTitle',i===0||(skipInstall&&i===1)?'Welcome to LocoDex':'LocoDex setup');
+    text('setupStepLabel','Step '+(i+1-(skipInstall?1:0))+' of '+(skipInstall?2:3));
+    $('setupBackOne').hidden=skipInstall;
+    dialog.querySelectorAll('.setup-progress span').forEach((el,j)=>{el.hidden=skipInstall&&j===0;el.classList.toggle('current',j<=i);});
     refresh();
     const heading=$(stepIds[i]).querySelector('h3');
     if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
@@ -104,7 +124,8 @@
     $('setupPlatform').value=actualPlatform;
     drawInstallSteps();
     dialog.showModal();
-    showStep(0);
+    $('setupTextSize').value=window.locoDexText.get();
+    showStep(runningStandalone()?1:0);
     clearInterval(refreshTimer);
     refreshTimer=setInterval(refresh,300);
   }
@@ -115,7 +136,7 @@
     if(capture)edit();
   }
   async function nativeInstall(){
-    if(!deferredInstall || installBusy || installed())return;
+    if(!deferredInstall || installBusy || runningStandalone() || installedThisSession)return;
     const prompt=deferredInstall;deferredInstall=null;installBusy=true;refresh();
     try{
       // Called directly by the user's button press, with no asynchronous work before prompt().
@@ -131,7 +152,7 @@
   $('setupPlatform').addEventListener('change',()=>{drawInstallSteps();refresh();});
   $('setupInstallButton').addEventListener('click',nativeInstall);
   $('setupNext').addEventListener('click',()=>showStep(1));
-  $('setupBackOne').addEventListener('click',()=>showStep(0));
+  $('setupBackOne').addEventListener('click',()=>{if(!runningStandalone())showStep(0);});
   $('setupBackTwo').addEventListener('click',()=>showStep(1));
   $('setupClose').addEventListener('click',closeGuide);
   dialog.addEventListener('close',()=>{rememberDismissal();clearInterval(refreshTimer);refreshTimer=null;});
@@ -157,24 +178,40 @@
   $('setupFinish').addEventListener('click',()=>launchCollection());
   $('setupCapture').addEventListener('click',()=>{if(reconciled()&&!blocked())launchCollection(true);});
 
+  function updateTextSize(value){
+    window.locoDexText.set(value);
+    $('setupTextSize').value=window.locoDexText.get();
+    const select=$('displayTextSize');
+    if(select)select.value=window.locoDexText.get();
+  }
+  $('setupTextSize').value=window.locoDexText.get();
+  $('setupTextSize').addEventListener('change',()=>updateTextSize($('setupTextSize').value));
+
   // Keep help available permanently without adding an additional mobile navigation tab.
   const previousRender=render;
   render=function(){
     previousRender();
     if(page==='sync'){
       const host=$('main'), panel=document.createElement('section');panel.id='setupHelp';panel.className='panel';
-      const intro=document.createElement('div');
-      const heading=document.createElement('h3');heading.textContent='Setup & installation';
-      const description=document.createElement('p');description.className='muted';description.textContent='Install LocoDex, connect Google Drive, or review the first-sync guide.';
-      intro.append(heading,description);
+      const heading=document.createElement('h3');heading.textContent='Display & setup';
+      const description=document.createElement('p');description.className='muted';description.textContent='Text size applies on this device only. Reopen setup for installation and backup guidance.';
+      const row=document.createElement('div');row.className='setup-settings-row';
+      const field=document.createElement('div'),label=document.createElement('label'),select=document.createElement('select');
+      select.id='displayTextSize';label.htmlFor=select.id;label.textContent='Text size';
+      for(const [value,name] of [['standard','Standard'],['large','Large'],['extra','Extra large']]){
+        const option=document.createElement('option');option.value=value;option.textContent=name;select.append(option);
+      }
+      select.value=window.locoDexText.get();select.addEventListener('change',()=>updateTextSize(select.value));field.append(label,select);
       const button=document.createElement('button');button.type='button';button.textContent='Open setup guide';button.addEventListener('click',openGuide);
-      panel.append(intro,button);
-      if(host.firstElementChild)host.firstElementChild.after(panel);else host.append(panel);
-      const links=document.createElement('p');links.className='muted';
+      row.append(field,button);
+      panel.append(heading,description,row);
+      backupReminder=document.createElement('p');backupReminder.className='backup-reminder';backupReminder.hidden=true;panel.append(backupReminder);
+      const links=document.createElement('p');links.className='muted setup-links';
       for(const [label,url] of [['About LocoDex','about.html'],['Privacy policy','privacy.html'],['Terms','terms.html']]){
         if(links.childNodes.length)links.append(' · ');const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener';links.append(a);
       }
-      panel.querySelector('div').append(links);
+      panel.append(links);
+      if(host.firstElementChild)host.firstElementChild.after(panel);else host.append(panel);
     }
     refresh();
   };

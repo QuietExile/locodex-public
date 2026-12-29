@@ -1,109 +1,115 @@
-LOCODEX PUBLIC 4.0 BETA 1 — INSTALLATION AND FIRST-RUN GUIDE
-Release candidate for device testing • December 23, 2026
+LOCODEX PUBLIC 4.0 RC1 — RELEASE CANDIDATE
+December 28, 2026 | In-place update from the tested 4.0 Beta 1
 
-BASELINE
-Built from the validated LocoDex Public 4.0 Alpha 3.3 source.
-This is an in-place upgrade of quietexile/locodex-public, NOT a new GitHub
-repository or a replacement for the personal edition.
-
-WHAT IS NEW
-- A three-step welcome guide for new browser/device profiles: install (optional),
-  connect your own Google Drive (optional), and sync explicitly when ready.
-- Recognizes previously saved collections (including empty/deleted-only
-  collections), prior linked accounts, synchronization state and preferences.
-  Existing users are not automatically shown the guide. Closing or skipping
-  the guide remembers that choice locally; Sync > Setup & installation can
-  reopen it at any time.
-- Android/Chrome and supported desktop browsers can offer the browser's native
-  install button. iPhone/iPad and browsers without the install event use
-  device-specific instructions. Installation always requires user confirmation.
-  Users can continue in a browser; install before capturing or connecting if
-  you plan to use the installed app. Some browsers/installations use separate
-  local storage; use Drive sync or a verified backup when switching.
-- Full Offline / Storage Saver selection before the first transfer; no preference
-  changes are made unless the user explicitly changes the setting.
-- The first sync uses the same existing account checks and merge engine.
-  Errors, conflicts and missing originals are not presented as successful sync.
-- Updated manifest name (LocoDex) and PNG app icons, including Apple touch icon.
-  An existing installed app may ask permission to update its displayed name.
-  Manifest ID, scope and start URL remain unchanged.
-- Updated public about.html for the beta. Existing privacy.html, terms.html and
-  locodex-logo.png are not replaced; keep them available, as well as the separate
-  root GitHub Pages ownership verification file.
+WHAT CHANGED
+- Clear first-run installation: Install LocoDex is the primary action when
+  supported. Continue in browser instead is a distinct alternative.
+  Install before collecting data if you want the standalone app. Open the
+  new app icon to complete setup there. Installed apps start directly at
+  storage/account setup, with no installation step.
+- The initial setup offers a choice between local-only collection and Google
+  Drive sync. A Google account is not required for local use. The local-only
+  choice explains the risk of losing local browser/app data and how to export
+  a portable backup to a different device or storage service. Drive connection
+  alone does not back up data: complete a sync, then upload changes as needed.
+- The Sync page keeps a backup reminder when Drive is not linked, has not
+  completed a verified sync, or is currently disconnected. The existing
+  portable, emergency and metadata-only exports remain available.
+- Clear device permission guidance: camera, photo/file access, location,
+  microphone (where relevant), device keyboard dictation and sharing. Only
+  authorize permissions that are needed for the features you use.
+- Improved default field text size (17px versus the previous 15px), contrast,
+  touch target sizes, and flexible navigation. Text size options are Standard,
+  Large and Extra large. Change them during setup or in Sync > Display & setup.
+  They are saved only in this browser/app's local preferences and are never
+  uploaded. Desktop default is unchanged (15px); controls scale as selected.
+  On narrow devices the bottom navigation wraps to keep all seven pages
+  accessible. The media viewer toolbar wraps as needed without covering media.
+- Keeps Beta 1's universal rail roster, equipment types, linked sightings,
+  media-first cards, photo/video shortcuts, and filter options.
+- Updated app version and About page. No claim that OAuth branding verification
+  has been completed. No new domain, OAuth credential, or external service.
 
 PRESERVATION
-drive.js and config.js are byte-for-byte unchanged from Alpha 3.3.
-The existing IndexedDB database (LocoDexPublicAlpha), account bindings,
-Google OAuth client ID, drive.file permissions, cloud directory
-(LocoDex Public Alpha), database file, record schemas, media references,
-deletion markers, backup, integrity and sync behavior remain unchanged.
-The guide uses a device/browser-local dismissal marker only; its opening or
-dismissal does not modify any collection or call Drive. The cache name is
-updated so the service worker can install the new application files. Do not
-rename the Drive directory or clear browser storage.
+drive.js and config.js are byte-for-byte identical to Beta 1. All record
+schemas, account checks, data merging, backup and integrity logic, sync and
+storage preferences, existing IndexedDB name (LocoDexPublicAlpha), cloud
+database filename and cloud folder (LocoDex Public Alpha) remain unchanged.
+The legacy folder name is intentional; do not rename it. Manifest identity,
+start URL, scope and icons are unchanged. The prior first-run dismissal marker
+is retained. A device with existing records, prior sync/account settings, or a
+dismissed guide does not automatically start onboarding again. The new text
+preference does not alter the database or mark changes for synchronization.
+The PWA cache is versioned to load RC1 assets.
 
-DEPLOYMENT
+DEPLOYMENT (EXISTING PUBLIC GITHUB PAGES REPOSITORY)
 1. Before updating, complete a sync if possible and verify the latest PC
    collection. Export a metadata-only backup and, if practical, a portable
-   backup from Alpha 3.3. Keep separate original photos and videos.
-2. Close extra LocoDex Public tabs/installed windows on PC and phone.
-3. Extract this ZIP. In the existing quietexile/locodex-public repository,
-   upload ALL application files in the ZIP together at the same root as
-   index.html. Commit in one update. README.txt can also be uploaded.
-   Preserve existing pages not included in this ZIP (privacy.html, terms.html,
-   locodex-logo.png). Do not upload a surrounding folder.
-4. Wait for GitHub Pages to deploy. Open the same PC URL using the same
-   browser profile. Refresh until the header displays 4.0 Beta 1. On the phone,
-   close/reopen the installed app or refresh the original browser URL as needed.
-   Do NOT uninstall the app, switch profiles, or clear site data.
-5. Confirm the existing collection and media are visible before syncing. If
-   data looks missing, stop and investigate; do not overwrite the Drive file
-   or revert your collection. Upgrade both devices before making edits.
-6. A new, empty browser profile may auto-show the guide; your established
-   devices should not. Open Sync > Setup & installation > Open setup guide
-   to test it on an existing device. Do not choose another Google account on
-   an established profile. To test a new first-time user, use a NEW regular
-   browser profile or independent device with a separate authorized account.
+   backup from Beta 1; keep separately backed-up original photos and videos.
+2. Close extra LocoDex Public windows/tabs on PC and phone.
+3. Extract this ZIP. Upload ALL files in the ZIP at the existing root of
+   quietexile/locodex-public (where index.html is located), replacing files
+   with the same names. Commit them together. display.js is a new file and
+   must be included. Do not create a nested folder or new repository.
+   Keep the already deployed privacy.html, terms.html and locodex-logo.png.
+   Keep the ownership verification file in the separate quietexile.github.io
+   repository. Neither repository needs changes to Google configuration.
+4. Wait for GitHub Pages deployment. Use the SAME URL and browser/app profile:
+   https://quietexile.github.io/locodex-public/
+   Refresh/reopen online until the header says 4.0 RC1. On Android close and
+   reopen the existing installed app if necessary; allow time for the new
+   service worker to activate. Do not uninstall or clear storage/site data.
+5. Confirm existing roster/sightings/media and linked account before syncing.
+   If something looks missing, stop and investigate rather than overwriting
+   Drive or reverting. Update both devices before resuming edits.
+6. Existing users can open the guide from Sync > Display & setup > Open setup
+   guide. For a true first-time test use an independent browser profile/device
+   and an authorized separate Google account. Do not switch accounts in your
+   established collection. A new user may use local mode before Google
+   verification; access to Drive depends on Google's current OAuth status.
 
-DEVICE TEST CHECKLIST
-Existing PC and phone:
-[ ] Both display 4.0 Beta 1 on the original site.
-[ ] Existing roster, sightings, photos, and videos are intact; no first-run
-    popup or unexpected change in sync status on an established profile.
-[ ] Existing Drive account binding, backup/media integrity, and storage
-    preferences remain functional. Sync shows Setup & installation.
-[ ] Reopen setup guide; close it; reload and ensure it stays closed.
-[ ] Create/edit a sighting on phone, take a photo and sync; receive on PC.
-[ ] Modify metadata / add an image on PC and sync; receive on phone.
-[ ] Open and view full-screen media; test playback and existing recovery.
-New separate browser profile / separate authorized account:
-[ ] First-run guide appears automatically on an empty device.
-[ ] Install button appears where browser permits; otherwise correct instructions.
-[ ] Dismiss/skip, reload; guide stays dismissed; reopen under Sync.
-[ ] Use without Drive, create and export a local sighting (no cloud requirement).
-[ ] Reopen guide and connect Google only when requested. Cancel/retry sign-in.
-[ ] First sync only when explicitly requested; same account on second device
-    retrieves its own data, not someone else's.
-[ ] Test Storage Saver / Full Offline and reconnect if token expires.
-[ ] If available, test Safari on iPhone/iPad (install steps and first sync).
-[ ] Confirm the public About and Privacy pages still open normally online.
+TEST CHECKLIST
+Established PC and Pixel/phone:
+[ ] Header displays 4.0 RC1; no unexpected welcome dialog.
+[ ] Roster categories, sightings, photos and videos all match previous version.
+[ ] Linked Google account and storage preference remain intact.
+[ ] Change text size to Large/Extra large on phone; ensure it is readable.
+[ ] Check all seven navigation tabs, dialogs, capture and search/filter controls.
+[ ] Check enlarged full-screen photos/videos (Original, zoom, Close, playback).
+[ ] Reload/reopen the app; text setting persists and doesn't mark upload needed.
+[ ] PC text preference is independent. Restore Standard if preferred.
+[ ] Reopen setup from Sync; installed app skips the installation step.
+[ ] Capture a phone sighting, upload, receive on PC. Edit on PC, upload, receive
+    on phone. Confirm all media and metadata remain correct.
+[ ] Verify portable backup and media integrity as usual.
 
-VALIDATED LOCALLY
-- JavaScript syntax, HTML ID uniqueness, version/cache asset references,
-  icon dimensions, manifest identity, and original drive.js/config.js equality.
-- Automated VM/UI-state tests: fresh device, existing/deleted/bound profile,
-  skip/reopen/reload, Android/iOS/desktop instructions, simulated installation
-  acceptance and cancellation, offline, connection retry, storage preference,
-  missing/failed/conflicting sync states, and explicit sync.
-- Integration tests run the actual unchanged drive.js against a simulated
-  Drive/Google authorization: create database on first sync, upload original
-  image, second-profile thumbnail-only and full-original retrieval, existing
-  collection retention, different-account protection, cross-device changes,
-  and conflicting edits with no cloud overwrite.
+New user / independent profile:
+[ ] Clear distinction between Install LocoDex and Continue in browser instead.
+[ ] Android native install if available; opening icon goes to storage setup.
+[ ] iPhone Safari instructions: Share > Add to Home Screen; open the new icon.
+[ ] Device permission guidance visible; local-only path describes risk and
+    off-device portable backup. Local-only mode needs no Google sign-in.
+[ ] Create a local sighting and export portable backup; Sync displays reminder.
+[ ] Connect your own Google account if available; sync explicitly. Test on
+    a second device with same separate account; no data from existing accounts.
+[ ] Cancel/retry Google sign-in, disconnect/reconnect; review reminder states.
+[ ] Public About, Privacy and Terms pages load normally when online.
+
+VALIDATED IN DEVELOPMENT
+- JS syntax, HTML parsing/ID uniqueness, PWA version/cache asset consistency,
+  stable manifest and icons; byte equality of synchronization and config.
+- Automated UI state tests for fresh/existing profiles, Android installation
+  prompt acceptance/cancel, iOS/desktop instructions, installed-app skip,
+  local-only and independent display settings, backup disclosure/reminders,
+  offline and account/sync retry, conflict and missing-original handling.
+- Original Drive integration harness passed with RC1: actual sync code against
+  a simulated Google Drive, first sync, upload original media, second profile
+  Storage Saver / Full Offline, upgrade retention, different-account protection,
+  subsequent changes, and conflict protection with no cloud overwrite.
 
 LIMITATIONS
-No live Google account was accessed for these tests. Native installation,
-real browser rendering, camera/video and real Drive sync must still be tested
-on your devices. The browser decides when a native install prompt is available;
-iOS generally requires the user to install via the browser menu. This is a
-release candidate, not a claim of completed Google branding verification.
+Real browser rendering, physical installation, camera/GPS/video/keyboard,
+and live Google Drive must still be tested on the actual PC and phone.
+No live Google account was accessed and no live website was changed. Browser
+installation support and permission prompts vary by device and browser.
+Keep branding verification in progress independently of the RC1 update.
